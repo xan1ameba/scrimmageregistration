@@ -1,185 +1,240 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
+<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Batys FIRST Scrimmage registration</title>
-<meta name="claude:search" content="Registration page for FTC teams entering the Batys FIRST Scrimmage on 27 January 2027. A team enters its name, mentor, mentor phone, member count and member names. Deep navy page with bright blue accents and a large poster-style title.">
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<title>Batys FIRST Scrimmage — Регистрация</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,700;0,800;1,800;1,900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#06122E;--panel:#0C1D45;--line:#1F3570;--ink:#F3F6FF;--mute:#A9B6D8;--blue:#1E8BFF;--blue2:#0B5BD3;--err:#FF6B7A}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:Unbounded,Inter,sans-serif}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  :root{
+    --navy:#081633; --navy2:#0d2150; --blue:#1d8cf8; --blue2:#0a6fe0;
+    --white:#f7f8fb; --muted:#9fb0d4; --line:#2a3f73; --err:#ff6b6b; --ok:#3ddc97;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:'Montserrat',system-ui,sans-serif;color:var(--white);
+    background:var(--navy);min-height:100vh;overflow-x:hidden;
+  }
+  /* диагональные полосы как на постере */
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+      radial-gradient(1200px 600px at 110% 110%, #12306e 0%, transparent 60%), var(--navy);}
+  .bg i{position:absolute;width:220%;height:70px;left:-60%;transform:rotate(-32deg);background:var(--blue);opacity:.9}
+  .bg i:nth-child(1){top:62%}
+  .bg i:nth-child(2){top:70%;height:14px;background:#0f2a66;opacity:1}
+  .bg i:nth-child(3){top:88%;height:40px;opacity:.55}
+  .wrap{max-width:720px;margin:0 auto;padding:40px 18px 60px}
+
+  .hero{text-align:left;margin-bottom:28px}
+  .date{display:inline-block;background:var(--white);color:var(--navy);font-weight:800;
+        padding:8px 26px;transform:skewX(-18deg);font-size:18px;letter-spacing:.5px}
+  .date span{display:inline-block;transform:skewX(18deg)}
+  h1{font-style:italic;font-weight:900;line-height:.95;font-size:clamp(40px,9vw,76px);
+     margin:18px 0 14px;text-transform:uppercase;letter-spacing:-1px}
+  h1 b{color:var(--blue)}
+  .prize{display:inline-block;background:var(--blue);padding:8px 30px;transform:skewX(-18deg);
+         font-weight:900;font-style:italic;font-size:clamp(26px,6vw,40px)}
+  .prize span{display:inline-block;transform:skewX(18deg)}
+  .sub{color:var(--muted);margin-top:16px;font-weight:500}
+
+  .card{background:rgba(13,33,80,.92);border:1px solid var(--line);border-radius:18px;
+        padding:28px;backdrop-filter:blur(6px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .sec{font-weight:800;font-style:italic;text-transform:uppercase;font-size:14px;letter-spacing:1px;
+       color:var(--blue);margin:6px 0 14px;display:flex;align-items:center;gap:10px}
+  .sec:after{content:"";flex:1;height:1px;background:var(--line)}
+  .sec:not(:first-child){margin-top:26px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .full{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:#dbe4f7}
+  label em{color:var(--blue);font-style:normal}
+  label small{color:var(--muted);font-weight:500}
+  input,select{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--line);
+       background:#0a1a40;color:var(--white);font:500 15px 'Montserrat',sans-serif;outline:none;transition:.15s}
+  input::placeholder{color:#6d7fa8}
+  input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,140,248,.2)}
+  input.bad{border-color:var(--err)}
+  .members{display:grid;gap:10px}
+  .member{display:flex;align-items:center;gap:10px}
+  .member .n{flex:0 0 34px;height:34px;border-radius:8px;background:var(--blue);display:grid;place-items:center;
+             font-weight:800;font-style:italic}
+  button{margin-top:26px;width:100%;padding:16px;border:0;border-radius:12px;cursor:pointer;
+         background:var(--blue);color:#fff;font:900 italic 20px 'Montserrat',sans-serif;text-transform:uppercase;
+         letter-spacing:.5px;transition:.15s}
+  button:hover{background:var(--blue2)}
+  button:disabled{opacity:.6;cursor:wait}
+  .msg{margin-top:14px;font-weight:600;min-height:20px}
+  .msg.err{color:var(--err)}
+  .done{text-align:center;padding:30px 10px}
+  .done .ic{width:74px;height:74px;border-radius:50%;background:var(--ok);color:var(--navy);display:grid;place-items:center;
+            font-size:40px;font-weight:900;margin:0 auto 18px}
+  .done h2{font-style:italic;font-weight:900;text-transform:uppercase;font-size:28px;margin-bottom:10px}
+  .done p{color:var(--muted)}
+  .done button{max-width:320px}
+  .foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}}
 </style>
 </head>
 <body>
-<style>
-.hero{position:relative;overflow:hidden;padding:28px 20px 56px;background:linear-gradient(160deg,#0A1B48 0%,#06122E 60%)}
-.hero::before{content:"";position:absolute;right:-180px;top:-120px;width:620px;height:620px;border-radius:50%;border:70px solid var(--blue);opacity:.9}
-.hero::after{content:"";position:absolute;right:-60px;bottom:-260px;width:520px;height:120px;background:var(--blue2);transform:rotate(-32deg)}
-.wrap{position:relative;z-index:1;max-width:1040px;margin:0 auto}
-.top{display:flex;align-items:center;gap:14px;color:var(--mute);font-size:14px}
-.hero h1{margin:48px 0 0;font-weight:800;font-size:clamp(40px,8vw,84px);line-height:1;letter-spacing:-.01em;text-transform:uppercase}
-.hero h1 span{color:var(--blue);display:block}
-.facts{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.fact{background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;transform:skewX(-10deg)}
-.fact>div{transform:skewX(10deg)}
-.fact small{display:block;font-size:13px;color:#43527A}
-.fact b{font-family:Unbounded,sans-serif;font-size:22px;font-weight:800}
-.fact.prize{background:var(--blue);color:#fff}.fact.prize small{color:#DCEBFF}
-@media(max-width:760px){.hero::before{width:420px;height:420px;border-width:46px;right:-250px;top:-160px;opacity:.45}.hero::after{opacity:.5}}
-.lead{max-width:560px;margin:28px 0 0;color:var(--mute);font-size:17px}
-</style>
-<header class="hero">
-  <div class="wrap">
-    <div class="top"><span>FIRST Tech Challenge · Western Kazakhstan</span></div>
-    <h1>Batys FIRST <span>Scrimmage</span></h1>
-    <div class="facts">
-      <div class="fact"><div><small>Date</small><b>27 January 2027</b></div></div>
-      <div class="fact prize"><div><small>Prize pool</small><b>200 000 ₸</b></div></div>
-    </div>
-    <p class="lead">Team registration. One form per team.</p>
-  </div>
-</header>
+<div class="bg"><i></i><i></i><i></i></div>
+<div class="wrap">
+  <header class="hero">
+    <div class="date"><span>27 DECEMBER 2026</span></div>
+    <h1>Batys <b>First</b><br>Scrimmage</h1>
+    <div class="prize"><span>200 000 ₸</span></div>
+    <p class="sub">Регистрация команд FIRST Tech Challenge</p>
+  </header>
 
-<style>
-main{max-width:1040px;margin:-24px auto 64px;padding:0 20px;position:relative;z-index:2}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,4vw,40px)}
-.card h2{margin:0 0 6px;font-size:26px;font-weight:800}
-.card>p{margin:0 0 24px;color:var(--mute)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
-.f{display:flex;flex-direction:column;gap:6px}
-.f.full{grid-column:1/-1}
-label{font-weight:600;font-size:15px}
-label i{font-style:normal;color:var(--blue)}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:#081638;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;width:100%}
-input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,139,255,.3)}
-input.bad{border-color:var(--err)}
-.hint{font-size:13px;color:var(--mute)}
-.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(max-width:640px){.names{grid-template-columns:minmax(0,1fr)}}
-.names .f label{font-weight:500;font-size:14px;color:var(--mute)}
-.msg{margin-top:18px;padding:12px 14px;border-radius:10px;background:rgba(255,107,122,.12);color:var(--err);display:none}
-.msg.show{display:block}
-button{font:700 17px Unbounded,sans-serif;color:#fff;background:var(--blue);border:0;border-radius:12px;padding:16px 28px;min-height:56px;margin-top:26px;cursor:pointer;width:100%;transition:background .15s}
-button:hover{background:#3C9BFF}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-button:disabled{opacity:.6;cursor:wait}
-.done{display:none;text-align:center;padding:24px 0}
-.done.show{display:block}
-.done .big{font-size:30px;font-weight:800;margin:0 0 8px}
-.done p{color:var(--mute);margin:0 auto 20px;max-width:440px}
-.again{background:transparent;border:1.5px solid var(--line);width:auto;font-size:15px;margin-top:0}
-footer{text-align:center;color:var(--mute);font-size:13px;padding:0 20px 40px}
-</style>
-<main>
-  <section class="card">
+  <main class="card" id="card">
     <form id="form" novalidate>
-      <h2>Register your team</h2>
+      <div class="sec">Команда</div>
       <div class="grid">
-        <div class="f full">
-          <label for="team">Team name</label>
-          <input id="team" name="team" autocomplete="organization" maxlength="80" required>
+        <div class="full">
+          <label for="team">Название команды <em>*</em></label>
+          <input id="team" name="team" maxlength="80" placeholder="Например, Celestial" required>
         </div>
-        <div class="f">
-          <label for="mentor">Mentor full name</label>
-          <input id="mentor" name="mentor" autocomplete="name" maxlength="80" required>
+        <div>
+          <label for="number">Номер команды FTC <small>(если есть)</small></label>
+          <input id="number" name="number" inputmode="numeric" maxlength="6" placeholder="32728">
         </div>
-        <div class="f">
-          <label for="phone">Mentor phone</label>
-          <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 7__ ___ __ __" maxlength="20" required>
-        </div>
-        <div class="f full">
-          <label for="count">Number of members</label>
-          <select id="count" name="count" required></select>
-        </div>
-        <div class="f full">
-          <label>Member names</label>
-          <div class="names" id="names"></div>
+        <div>
+          <label for="city">Город / школа</label>
+          <input id="city" name="city" maxlength="120" placeholder="Актобе, BIL">
         </div>
       </div>
-      <div class="msg" id="msg" role="alert"></div>
-      <button type="submit" id="send">Register team</button>
+
+      <div class="sec">Ментор</div>
+      <div class="grid">
+        <div class="full">
+          <label for="mentor">ФИО ментора <em>*</em></label>
+          <input id="mentor" name="mentor" maxlength="100" placeholder="Фамилия Имя" required>
+        </div>
+        <div>
+          <label for="phone">Телефон <em>*</em></label>
+          <input id="phone" name="phone" type="tel" placeholder="+7 (7__) ___-__-__" required>
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" maxlength="120" placeholder="mentor@mail.kz">
+        </div>
+      </div>
+
+      <div class="sec">Участники</div>
+      <div class="grid">
+        <div class="full">
+          <label for="count">Количество участников <em>*</em></label>
+          <select id="count" name="count"></select>
+        </div>
+      </div>
+      <div class="members" id="members" style="margin-top:14px"></div>
+
+      <button type="submit" id="btn">Зарегистрироваться</button>
+      <div class="msg" id="msg"></div>
     </form>
-    <div class="done" id="done" aria-live="polite">
-      <p class="big">You’re registered!</p>
-      <p id="doneText">See you on 27 January.</p>
-      <button type="button" class="again" id="again">Register another team</button>
-    </div>
-  </section>
-</main>
-<footer>Batys FIRST Scrimmage · 2027</footer>
+  </main>
+  <p class="foot">FIRST Kazakhstan · USTEM Foundation · BIOBUZZ · Aqbobek International School</p>
+</div>
 
 <script>
-{
-const MAX = 15;
-const $ = id => document.getElementById(id);
-const form = $('form'), count = $('count'), names = $('names'), msg = $('msg'), send = $('send');
+  const MAX = 15, DEFAULT = 5;
+  const $ = id => document.getElementById(id);
+  const form = $('form'), membersBox = $('members'), countSel = $('count');
+  let saved = [];
 
-count.innerHTML = '<option value="" disabled selected>Select…</option>' +
-  Array.from({length: MAX}, (_, i) => `<option value="${i+1}">${i+1}</option>`).join('');
-
-function drawNames(){
-  const n = +count.value || 0;
-  const old = [...names.querySelectorAll('input')].map(e => e.value);
-  names.innerHTML = n ? Array.from({length:n}, (_, i) =>
-    `<div class="f"><label for="p${i}">Member ${i+1}</label><input id="p${i}" maxlength="80" autocomplete="off" placeholder="Full name"></div>`).join('')
-    : '<span class="hint">Select the number of members first.</span>';
-  names.querySelectorAll('input').forEach((e, i) => { if (old[i]) e.value = old[i]; });
-}
-count.addEventListener('change', drawNames);
-drawNames();
-
-function showErr(t){ msg.textContent = t; msg.classList.add('show'); }
-form.addEventListener('input', e => e.target.classList.remove('bad'));
-
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  msg.classList.remove('show');
-  const req = [$('team'), $('mentor'), $('phone')];
-  let bad = req.filter(el => !el.value.trim());
-  const people = [...names.querySelectorAll('input')];
-  bad = bad.concat(people.filter(el => !el.value.trim()));
-  bad.forEach(el => el.classList.add('bad'));
-  if (!count.value) return showErr('Select the number of members.');
-  if (bad.length) { bad[0].focus(); return showErr('Please fill in every field.'); }
-  const digits = $('phone').value.replace(/\D/g, '');
-  if (digits.length < 10 || digits.length > 12) { $('phone').classList.add('bad'); return showErr('Check the mentor phone number.'); }
-
-  const data = {
-    team: $('team').value.trim(),
-    mentor: $('mentor').value.trim(),
-    phone: $('phone').value.trim(),
-    count: +count.value,
-    names: people.map(el => el.value.trim())
-  };
-  send.disabled = true; send.textContent = 'Sending…';
-  const ok = () => {
-    form.style.display = 'none';
-    $('doneText').textContent = `${data.team} is on the list. See you on 27 January!`;
-    $('done').classList.add('show');
-    send.disabled = false; send.textContent = 'Register team';
-  };
-  const fail = err => {
-    send.disabled = false; send.textContent = 'Register team';
-    showErr((err && err.message) ? err.message.replace(/^Error:\s*/, '') : 'Could not send. Please try again.');
-  };
-  if (window.google && google.script && google.script.run) {
-    google.script.run.withSuccessHandler(ok).withFailureHandler(fail).submitRegistration(data);
-  } else {
-    setTimeout(ok, 500); // preview without the sheet
+  for (let i = 1; i <= MAX; i++) {
+    const o = document.createElement('option');
+    o.value = i; o.textContent = i;
+    if (i === DEFAULT) o.selected = true;
+    countSel.appendChild(o);
   }
-});
 
-$('again').addEventListener('click', () => {
-  form.reset(); drawNames();
-  $('done').classList.remove('show'); form.style.display = '';
-  $('team').focus();
-});
-}
+  function renderMembers() {
+    membersBox.querySelectorAll('input').forEach((el, i) => saved[i] = el.value);
+    const n = +countSel.value;
+    membersBox.innerHTML = '';
+    for (let i = 0; i < n; i++) {
+      const row = document.createElement('div');
+      row.className = 'member';
+      row.innerHTML = '<div class="n">' + (i + 1) + '</div>';
+      const inp = document.createElement('input');
+      inp.placeholder = 'Имя и фамилия участника ' + (i + 1);
+      inp.maxLength = 100;
+      inp.value = saved[i] || '';
+      inp.addEventListener('input', () => inp.classList.remove('bad'));
+      row.appendChild(inp);
+      membersBox.appendChild(row);
+    }
+  }
+  countSel.addEventListener('change', renderMembers);
+  renderMembers();
+
+  // Маска телефона +7 (XXX) XXX-XX-XX
+  $('phone').addEventListener('input', e => {
+    let d = e.target.value.replace(/\D/g, '');
+    if (d.startsWith('8')) d = '7' + d.slice(1);
+    if (!d.startsWith('7')) d = '7' + d;
+    d = d.slice(0, 11);
+    let s = '+7';
+    if (d.length > 1) s += ' (' + d.slice(1, 4);
+    if (d.length >= 4) s += ') ' + d.slice(4, 7);
+    if (d.length >= 7) s += '-' + d.slice(7, 9);
+    if (d.length >= 9) s += '-' + d.slice(9, 11);
+    e.target.value = s;
+  });
+  $('number').addEventListener('input', e => e.target.value = e.target.value.replace(/\D/g, ''));
+  form.querySelectorAll('input').forEach(el => el.addEventListener('input', () => el.classList.remove('bad')));
+
+  function fail(text, el) {
+    $('msg').className = 'msg err';
+    $('msg').textContent = text;
+    if (el) { el.classList.add('bad'); el.focus(); }
+    return false;
+  }
+
+  function validate(d, memberInputs) {
+    if (!d.team) return fail('Укажите название команды', $('team'));
+    if (!d.mentor) return fail('Укажите ФИО ментора', $('mentor'));
+    if (d.phone.replace(/\D/g, '').length !== 11) return fail('Введите номер телефона полностью', $('phone'));
+    if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) return fail('Проверьте email', $('email'));
+    for (let i = 0; i < memberInputs.length; i++) {
+      if (!memberInputs[i].value.trim()) return fail('Заполните имя участника ' + (i + 1), memberInputs[i]);
+    }
+    return true;
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const memberInputs = [...membersBox.querySelectorAll('input')];
+    const d = {
+      team: $('team').value.trim(),
+      number: $('number').value.trim(),
+      city: $('city').value.trim(),
+      mentor: $('mentor').value.trim(),
+      phone: $('phone').value.trim(),
+      email: $('email').value.trim(),
+      count: +countSel.value,
+      members: memberInputs.map(i => i.value.trim())
+    };
+    if (!validate(d, memberInputs)) return;
+
+    const btn = $('btn');
+    btn.disabled = true; btn.textContent = 'Отправляем…';
+    $('msg').className = 'msg'; $('msg').textContent = '';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        $('card').innerHTML =
+          '<div class="done"><div class="ic">✓</div>' +
+          '<h2>Команда зарегистрирована!</h2>' +
+          '<p>«' + d.team.replace(/[<>&]/g, '') + '» — заявка №' + res.position + '.<br>Увидимся 27 декабря!</p>' +
+          '<button onclick="location.reload()">Зарегистрировать ещё</button></div>';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false; btn.textContent = 'Зарегистрироваться';
+        fail((err && err.message ? err.message : 'Ошибка отправки').replace(/^Error:\s*/, ''));
+      })
+      .submitRegistration(d);
+  });
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
