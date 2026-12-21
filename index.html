@@ -69,6 +69,15 @@
   .done h2{font-style:italic;font-weight:900;text-transform:uppercase;font-size:28px;margin-bottom:10px}
   .done p{color:var(--muted)}
   .done button{max-width:320px}
+  .prog{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .prog input{position:absolute;opacity:0;pointer-events:none}
+  .prog label{margin:0;padding:16px 10px;border:1.5px solid var(--line);border-radius:12px;background:#0a1a40;
+              text-align:center;cursor:pointer;font-weight:900;font-style:italic;font-size:26px;color:var(--white);transition:.15s}
+  .prog label small{display:block;font-size:11px;font-style:normal;font-weight:600;color:var(--muted);margin-top:4px;letter-spacing:.3px}
+  .prog label:hover{border-color:var(--blue)}
+  .prog input:checked+label{background:var(--blue);border-color:var(--blue)}
+  .prog input:checked+label small{color:#e6f1ff}
+  .prog input:focus-visible+label{box-shadow:0 0 0 3px rgba(29,140,248,.35)}
   .foot{margin-top:22px;text-align:center;color:var(--muted);font-size:12px}
   @media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:20px}}
 </style>
@@ -84,6 +93,14 @@
 
   <main class="card" id="card">
     <form id="form" novalidate>
+      <div class="sec">Program</div>
+      <div class="prog" role="radiogroup" aria-label="Program">
+        <input type="radio" name="program" id="p-ftc" value="FTC" checked>
+        <label for="p-ftc">FTC<small>FIRST Tech Challenge · up to 15</small></label>
+        <input type="radio" name="program" id="p-fll" value="FLL">
+        <label for="p-fll">FLL<small>FIRST LEGO League · up to 8</small></label>
+      </div>
+
       <div class="sec">Team</div>
       <div class="grid">
         <div class="full">
@@ -91,7 +108,7 @@
           <input id="team" name="team" maxlength="80" required>
         </div>
         <div>
-          <label for="number">FTC team number</label>
+          <label for="number"><span id="numLabel">FTC</span> team number</label>
           <input id="number" name="number" inputmode="numeric" maxlength="6">
         </div>
         <div>
@@ -119,7 +136,7 @@
       <div class="sec">Members</div>
       <div class="grid">
         <div class="full">
-          <label for="count">Number of members <em>*</em></label>
+          <label for="count">Number of members <em>*</em> <small id="maxNote">(max 15)</small></label>
           <select id="count" name="count"></select>
         </div>
       </div>
@@ -133,16 +150,27 @@
 
 <script>
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyGYGzGnTtPvC9g_uZHYdikhKNpJHAXsUcmFTrSC_iH5JHa8ujO00QSFC7YrygfOgJuzw/exec';
-  const MAX = 15, DEFAULT = 5;
+  const LIMITS = { FTC: 15, FLL: 8 }, DEFAULT = 5;
   const $ = id => document.getElementById(id);
   const form = $('form'), membersBox = $('members'), countSel = $('count');
   let saved = [];
 
-  for (let i = 1; i <= MAX; i++) {
-    const o = document.createElement('option');
-    o.value = i; o.textContent = i;
-    if (i === DEFAULT) o.selected = true;
-    countSel.appendChild(o);
+  const program = () => form.querySelector('input[name="program"]:checked').value;
+
+  // Пересобирает список "кол-во участников" под выбранную программу
+  function buildCount() {
+    const p = program(), max = LIMITS[p];
+    const cur = +countSel.value || DEFAULT;
+    countSel.innerHTML = '';
+    for (let i = 1; i <= max; i++) {
+      const o = document.createElement('option');
+      o.value = i; o.textContent = i;
+      countSel.appendChild(o);
+    }
+    countSel.value = Math.min(cur, max);
+    $('numLabel').textContent = p;
+    $('maxNote').textContent = '(max ' + max + ')';
+    renderMembers();
   }
 
   function renderMembers() {
@@ -162,7 +190,8 @@
     }
   }
   countSel.addEventListener('change', renderMembers);
-  renderMembers();
+  form.querySelectorAll('input[name="program"]').forEach(r => r.addEventListener('change', buildCount));
+  buildCount();
 
   // Маска телефона +7 (XXX) XXX-XX-XX
   $('phone').addEventListener('input', e => {
@@ -202,6 +231,7 @@
     e.preventDefault();
     const memberInputs = [...membersBox.querySelectorAll('input')];
     const d = {
+      program: program(),
       team: $('team').value.trim(),
       number: $('number').value.trim(),
       city: $('city').value.trim(),
@@ -224,7 +254,7 @@
         $('card').innerHTML =
           '<div class="done"><div class="ic">✓</div>' +
           '<h2>Registered!</h2>' +
-          '<p>' + d.team.replace(/[<>&]/g, '') + ' — #' + res.position + '. See you on December 27!</p>' +
+          '<p>' + d.program + ' · ' + d.team.replace(/[<>&]/g, '') + ' — #' + res.position + '. See you on December 27!</p>' +
           '<button onclick="location.reload()">Register another team</button></div>';
         window.scrollTo({ top: 0, behavior: 'smooth' });
       })
